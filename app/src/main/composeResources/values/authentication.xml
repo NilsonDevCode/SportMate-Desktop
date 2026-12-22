@@ -1,0 +1,22 @@
+<resources>
+  <string name="auth_title">Acceso municipal</string>
+  <string name="auth_subtitle">Gestión de eventos deportivos</string>
+  <string name="auth_email">Correo electrónico</string>
+  <string name="auth_password">Contraseña</string>
+  <string name="auth_new_password">Nueva contraseña</string>
+  <string name="auth_confirm">Confirmar contraseña</string>
+  <string name="auth_login">Iniciar sesión</string>
+  <string name="auth_change">Cambiar contraseña</string>
+  <string name="auth_initial_title">Actualiza tu contraseña</string>
+  <string name="auth_mfa_title">Verificación de seguridad</string>
+  <string name="auth_mfa_pending">La verificación MFA es obligatoria. Se habilitará en la siguiente fase de desarrollo.</string>
+  <string name="auth_back">Volver al inicio</string>
+  <string name="auth_loading">Verificando…</string>
+  <string name="auth_invalid">Revisa los datos introducidos.</string>
+  <string name="auth_policy">Utiliza al menos 8 caracteres, un máximo de 72 bytes UTF-8 y confirma la contraseña.</string>
+  <string name="auth_expired">El acceso temporal ha caducado. Inicia sesión de nuevo.</string>
+  <string name="auth_rejected">Acceso rechazado. Comprueba las credenciales o contacta con el operador.</string>
+  <string name="auth_throttled">Demasiados intentos. Respeta el tiempo de espera del servidor.</string>
+  <string name="auth_connection">No se ha podido confirmar la operación. Comprueba la conexión e inicia sesión de nuevo.</string>
+  <string name="auth_server">No se ha podido completar la operación. Inténtalo más tarde.</string>
+</resources>

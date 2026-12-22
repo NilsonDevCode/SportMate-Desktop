@@ -1,0 +1,13 @@
+<resources>
+    <string name="mfa_start_description">Configura la verificación en dos pasos con tu aplicación autenticadora.</string>
+    <string name="mfa_scan">Escanea este código QR con tu aplicación autenticadora.</string>
+    <string name="mfa_enter_code">Introduce el código de seis dígitos de tu aplicación autenticadora.</string>
+    <string name="mfa_code">Código de seguridad</string>
+    <string name="mfa_enroll">Configurar verificación</string>
+    <string name="mfa_verify">Verificar código</string>
+    <string name="mfa_verified">Identidad verificada</string>
+    <string name="mfa_verified_description">Autenticación completada. La gestión de sesión y el contexto municipal se incorporarán en las siguientes fases.</string>
+    <string name="mfa_logout">Cerrar sesión</string>
+    <string name="mfa_rejected">No se ha aceptado el código. Comprueba el código actual o vuelve a iniciar sesión.</string>
+    <string name="mfa_logout_unconfirmed">Sesión local cerrada. No se ha podido confirmar la revocación en el servidor.</string>
+</resources>

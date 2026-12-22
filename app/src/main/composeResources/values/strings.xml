@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SportMate Municipal</string>
+    <string name="municipal_subtitle">Gestión municipal de eventos deportivos</string>
+    <string name="design_preview_title">Athletic Premium</string>
+    <string name="design_preview_description">Un espacio de trabajo para la gestión deportiva municipal.</string>
+    <string name="design_appearance_title">Apariencia</string>
+    <string name="design_dark_action">Activar modo oscuro</string>
+    <string name="design_light_action">Activar modo claro</string>
+    <string name="design_controls_title">Componentes de gestión</string>
+    <string name="design_controls_description">Muestra visual local, sin datos ni conexión al servidor.</string>
+    <string name="design_field_label">Evento de ejemplo</string>
+    <string name="design_field_value">Jornada deportiva municipal</string>
+    <string name="design_status_published">Publicado</string>
+    <string name="design_status_confirmed">Confirmado</string>
+    <string name="design_status_pending">Pendiente de reconfirmación</string>
+    <string name="design_status_cancelled">Cancelado</string>
+</resources>

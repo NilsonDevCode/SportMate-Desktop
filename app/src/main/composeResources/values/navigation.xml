@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_dashboard">Panel general</string>
+    <string name="nav_events">Eventos</string>
+    <string name="nav_create_event">Crear evento</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="nav_settings">Configuración</string>
+    <string name="nav_preview">Entorno de desarrollo</string>
+    <string name="nav_no_session">Sin sesión municipal</string>
+    <string name="nav_pending">Funcionalidad pendiente de integración.</string>
+    <string name="dashboard_title">Gestión deportiva municipal</string>
+    <string name="dashboard_description">Organiza eventos y consulta la actividad de tu municipio.</string>
+    <string name="dashboard_events">Próximos eventos</string>
+</resources>
