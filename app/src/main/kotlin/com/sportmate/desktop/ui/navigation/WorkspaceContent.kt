@@ -24,7 +24,8 @@ internal fun WorkspaceContent(
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         WorkspaceHeader(destination, context)
-        if (destination == WorkspaceDestinationEnum.EVENTS || destination == WorkspaceDestinationEnum.CREATE_EVENT) {
+        if (destination == WorkspaceDestinationEnum.EVENTS || destination == WorkspaceDestinationEnum.CREATE_EVENT ||
+            destination == WorkspaceDestinationEnum.HISTORY) {
             eventsContent(Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
         } else {
             Column(

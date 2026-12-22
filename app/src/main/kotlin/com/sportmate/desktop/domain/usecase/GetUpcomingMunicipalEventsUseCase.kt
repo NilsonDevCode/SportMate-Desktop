@@ -48,6 +48,8 @@ internal class GetUpcomingMunicipalEventsUseCase(
             municipalityId = context.municipalityId,
             localityId = locality.takeIf { context.managementScope == MunicipalManagementScopeEnum.LOCALITY },
             from = now,
+            status = EventStatusEnum.PUBLISHED,
+            descending = false,
         )
     }
 

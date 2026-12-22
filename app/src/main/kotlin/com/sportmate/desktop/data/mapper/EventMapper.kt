@@ -31,6 +31,7 @@ internal object EventMapper {
         occupiedPlaces = dto.occupiedPlaces,
         availablePlaces = dto.availablePlaces,
         startsAt = Instant.parse(dto.startsAt),
+        endsAt = Instant.parse(dto.endsAt),
         status = EventStatusEnum.valueOf(dto.status),
         revision = dto.revision,
         cancellationReason = dto.cancellationReason,
@@ -52,6 +53,7 @@ internal object EventMapper {
         mapsUrl = draft.mapsUrl,
         capacity = draft.capacity,
         startsAt = draft.startsAt.toString(),
+        endsAt = draft.endsAt.toString(),
         changeReason = draft.changeReason,
     )
 

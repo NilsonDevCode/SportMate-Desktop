@@ -63,13 +63,19 @@ internal fun WorkspaceScreen(
     val editorState by editor.uiState.collectAsStateWithLifecycle()
     var confirmLogout by remember(workspaceOwner) { mutableStateOf(false) }
     var pendingDiscard by remember(workspaceOwner) { mutableStateOf<(() -> Unit)?>(null) }
-    val busy = editorState.isSaving || editorState.savedEvent != null || detailState.isCancelling || profileState.isSaving || profileState.passwordChanged
+    val busy = editorState.isSaving || editorState.savedEvent != null || detailState.isMutating || listState.isDeletingHistory || profileState.isSaving || profileState.passwordChanged
     val invalidSession = listState.isSessionInvalid || detailState.isSessionInvalid || editorState.isSessionInvalid || dashboardState.isSessionInvalid || profileState.isSessionInvalid
 
     LaunchedEffect(invalidSession, loading) { if (invalidSession && !loading) onSessionInvalidated() }
     LaunchedEffect(editorState.savedEvent) { editorState.savedEvent?.let { navigator.showSaved(it, onNavigate) } }
-    LaunchedEffect(detailState.listRefreshRequired) { navigator.consumeDetailRefresh() }
+    LaunchedEffect(detailState.listRefreshRequired) {
+        if (detailState.listRefreshRequired) {
+            navigator.consumeDetailRefresh()
+            dashboard.refresh()
+        }
+    }
     LaunchedEffect(destination, workspaceOwner) {
+        events.setHistoryMode(destination == WorkspaceDestinationEnum.HISTORY)
         if (destination == WorkspaceDestinationEnum.PROFILE) profile.refresh()
         if (destination == WorkspaceDestinationEnum.DASHBOARD) dashboard.refresh()
         if (destination == WorkspaceDestinationEnum.CREATE_EVENT && !editor.uiState.value.isOpen) {

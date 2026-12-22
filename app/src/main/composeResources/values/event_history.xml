@@ -1,0 +1,25 @@
+<resources>
+    <string name="history_date_hint">Filtrar por fecha de inicio. Deja un campo vacío para omitir ese límite.</string>
+    <string name="history_date_from">Desde (AAAA-MM-DD)</string>
+    <string name="history_date_to">Hasta (AAAA-MM-DD), inclusive</string>
+    <string name="history_date_zone">Zona horaria del filtro</string>
+    <string name="history_date_invalid">Introduce fechas válidas y comprueba que la fecha inicial no sea posterior a la final.</string>
+    <string name="history_selection_count">%1$s eventos seleccionados en esta página</string>
+    <string name="history_delete_selected">Eliminar seleccionados</string>
+    <string name="history_clear_completed">Vaciar finalizados</string>
+    <string name="history_clear_cancelled">Vaciar cancelados</string>
+    <string name="history_clear_all">Vaciar todo el historial</string>
+    <string name="history_clear_hint">El vaciado afecta a todo el ámbito autorizado, aunque los eventos no coincidan con los filtros de búsqueda o de localidad. Los eventos activos se conservan.</string>
+    <string name="history_select_event">Seleccionar %1$s</string>
+    <string name="history_delete_single">Eliminar</string>
+    <string name="history_confirm_title">Confirmar eliminación definitiva</string>
+    <string name="history_confirm_single">Se eliminará definitivamente el evento %1$s. Esta acción no se puede deshacer.</string>
+    <string name="history_confirm_selection">Se eliminarán definitivamente los %1$s eventos seleccionados. Esta acción no se puede deshacer.</string>
+    <string name="history_confirm_completed">Se eliminarán todos los eventos finalizados del ámbito de gestión autorizado, en todas las páginas e independientemente de los filtros de búsqueda o localidad. Los eventos activos se conservarán. Esta acción no se puede deshacer.</string>
+    <string name="history_confirm_cancelled">Se eliminarán todos los eventos cancelados del ámbito de gestión autorizado, en todas las páginas e independientemente de los filtros de búsqueda o localidad. Los eventos activos se conservarán. Esta acción no se puede deshacer.</string>
+    <string name="history_confirm_all">Se eliminarán todos los eventos finalizados y cancelados del ámbito de gestión autorizado, en todas las páginas e independientemente de los filtros de búsqueda o localidad. Los eventos activos se conservarán. Esta acción no se puede deshacer.</string>
+    <string name="history_confirm_delete">Eliminar definitivamente</string>
+    <string name="history_confirm_back">Volver</string>
+    <string name="history_delete_success">Operación completada. Historial actualizado.</string>
+    <string name="history_delete_uncertain">No se ha podido confirmar la eliminación. Revisa el historial actualizado antes de volver a intentarlo.</string>
+</resources>

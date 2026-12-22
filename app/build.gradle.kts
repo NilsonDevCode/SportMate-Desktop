@@ -47,7 +47,7 @@ compose.resources {
     )
 }
 
-val sportMateVersion = "1.0.0"
+val sportMateVersion = "1.1.0"
 
 tasks.processResources {
     val applicationVersion = sportMateVersion

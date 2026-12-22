@@ -10,5 +10,6 @@ internal data class EventDraftCandidateBo(
     val mapsUrl: String,
     val capacity: Int?,
     val startsAt: Instant?,
+    val endsAt: Instant?,
     val changeReason: String?,
 )

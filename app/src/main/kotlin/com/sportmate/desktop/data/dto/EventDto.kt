@@ -20,6 +20,7 @@ internal data class EventDto(
     val occupiedPlaces: Long,
     val availablePlaces: Long,
     val startsAt: String,
+    val endsAt: String,
     val status: String,
     val revision: Long,
     val cancellationReason: String? = null,

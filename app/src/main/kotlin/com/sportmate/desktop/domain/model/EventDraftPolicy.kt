@@ -33,6 +33,9 @@ internal object EventDraftPolicy {
         if (value.capacity == null || value.capacity < EventFormConstant.MIN_CAPACITY) add(EventDraftIssueEnum.CAPACITY)
         if (value.startsAt == null) add(EventDraftIssueEnum.DATE_TIME)
         else if (!value.startsAt.isAfter(now)) add(EventDraftIssueEnum.FUTURE_DATE)
+        if (value.endsAt == null || value.startsAt?.let { !value.endsAt.isAfter(it) } == true) {
+            add(EventDraftIssueEnum.END_DATE_TIME)
+        }
         if (value.changeReason.orEmpty().trim().length > EventFormConstant.MAX_REASON_LENGTH) {
             add(EventDraftIssueEnum.CHANGE_REASON)
         }
@@ -55,7 +58,7 @@ internal object EventDraftPolicy {
 
     fun requiresReason(value: EventDraftCandidateBo, original: EventBo): Boolean =
         original.occupiedPlaces > EventFormConstant.EMPTY_PLACES && (value.startsAt != original.startsAt ||
-            value.localityId != original.localityId || value.mapsUrl.trim() != original.mapsUrl ||
+            value.endsAt != original.endsAt || value.localityId != original.localityId || value.mapsUrl.trim() != original.mapsUrl ||
             value.sportId != original.sportId)
 
     fun validCancellationReason(value: String): Boolean =
@@ -73,6 +76,7 @@ internal object EventDraftPolicy {
         mapsUrl = value.mapsUrl.trim(),
         capacity = requireNotNull(value.capacity),
         startsAt = requireNotNull(value.startsAt),
+        endsAt = requireNotNull(value.endsAt),
         changeReason = value.changeReason?.trim()?.takeIf(String::isNotEmpty),
     )
 }

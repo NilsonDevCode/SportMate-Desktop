@@ -11,7 +11,7 @@ internal class WorkspaceEventsNavigator(
     private val editor: EventEditorViewModel,
 ) {
     val isMutationInProgress: Boolean get() = editor.uiState.value.isSaving ||
-        editor.uiState.value.savedEvent != null || detail.uiState.value.isCancelling
+        editor.uiState.value.savedEvent != null || detail.uiState.value.isMutating || events.uiState.value.isDeletingHistory
 
     val requiresDiscardConfirmation: Boolean get() = editor.uiState.value.let {
         it.isOpen && it.isDirty && !it.isUncertain && it.savedEvent == null
@@ -25,6 +25,7 @@ internal class WorkspaceEventsNavigator(
         detail.close()
         val next = if (destination == WorkspaceDestinationEnum.CREATE_EVENT &&
             events.uiState.value.requiresCreationReconciliation) WorkspaceDestinationEnum.EVENTS else destination
+        events.setHistoryMode(next == WorkspaceDestinationEnum.HISTORY)
         if (next == WorkspaceDestinationEnum.CREATE_EVENT) editor.open()
         onNavigate(next)
     }

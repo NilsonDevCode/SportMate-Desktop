@@ -9,6 +9,7 @@ import com.sportmate.desktop.domain.model.AuthSessionBo
 import com.sportmate.desktop.domain.model.EventBo
 import com.sportmate.desktop.domain.model.EventDraftBo
 import com.sportmate.desktop.domain.model.EventFilterBo
+import com.sportmate.desktop.domain.model.EventHistoryScopeEnum
 import com.sportmate.desktop.domain.model.EventPageBo
 import com.sportmate.desktop.domain.model.EventStatusEnum
 import com.sportmate.desktop.domain.model.MunicipalContextBo
@@ -34,6 +35,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.mockwebserver.MockResponse
@@ -43,6 +45,7 @@ import okhttp3.mockwebserver.RecordedRequest
 class MunicipalEventRepositoryTest {
     private val now = Instant.parse("2030-01-01T00:00:00Z")
     private val startsAt = Instant.parse("2030-01-20T16:00:00Z")
+    private val endsAt = Instant.parse("2030-01-20T18:00:00Z")
     private val eventId = "00000000-0000-4000-8000-000000000001"
     private val townHallId = "00000000-0000-4000-8000-000000000002"
     private val municipalContext = MunicipalContextBo(
@@ -101,7 +104,7 @@ class MunicipalEventRepositoryTest {
           "title":"Demo event","description":"Demo description",
           "mapsUrl":"https://www.google.com/maps/search/?api=1&query=Demo",
           "capacity":10,"occupiedPlaces":2,"availablePlaces":8,
-          "startsAt":"$startsAt","status":"$status","revision":4,"cancellationReason":null
+          "startsAt":"$startsAt","endsAt":"$endsAt","status":"$status","revision":4,"cancellationReason":null
         }
     """.trimIndent()
 
@@ -116,6 +119,7 @@ class MunicipalEventRepositoryTest {
         mapsUrl = "https://www.google.com/maps/search/?api=1&query=Demo",
         capacity = 10,
         startsAt = startsAt,
+        endsAt = endsAt,
         changeReason = reason,
     )
 
@@ -221,6 +225,7 @@ class MunicipalEventRepositoryTest {
             assertEquals("3065", body.getValue("municipalityId").jsonPrimitive.content)
             assertEquals("3065000400", body.getValue("localityId").jsonPrimitive.content)
             assertEquals(startsAt.toString(), body.getValue("startsAt").jsonPrimitive.content)
+            assertEquals(endsAt.toString(), body.getValue("endsAt").jsonPrimitive.content)
             assertFalse(body.containsKey("organizerType"))
             assertFalse(body.containsKey("organizerUserId"))
             assertFalse(body.containsKey("townHallId"))
@@ -301,6 +306,55 @@ class MunicipalEventRepositoryTest {
             assertEquals(1, fixture.server.requestCount)
             assertEquals(0, fixture.remote.rotations)
             assertNull(fixture.storage.value)
+        }
+    }
+
+    @Test
+    fun historyUsesDedicatedEndpointAndServerPagination() = runTest {
+        withFixture { fixture ->
+            fixture.server.reply("""{"events":[${eventJson(status = "COMPLETED")}],"page":1,"totalPages":2,"totalElements":51}""")
+            val result = assertIs<NetworkResult.Success<EventPageBo>>(fixture.events.history(
+                EventFilterBo(municipalityId = 3065L, localityId = 3065000400L,
+                    sportId = 1L, text = "Demo", from = now, to = endsAt,
+                    status = EventStatusEnum.COMPLETED, descending = true),
+                PageRequestBo(page = 1),
+            )).value
+            val url = requireNotNull(fixture.server.request().requestUrl)
+            assertEquals("/api/v1/events/history", url.encodedPath)
+            assertEquals("COMPLETED", url.queryParameter("status"))
+            assertEquals("true", url.queryParameter("descending"))
+            assertEquals("3065000400", url.queryParameter("localityId"))
+            assertEquals(now.toString(), url.queryParameter("from"))
+            assertEquals(endsAt.toString(), url.queryParameter("to"))
+            assertEquals("1", url.queryParameter("page"))
+            assertEquals(51L, result.totalElements)
+        }
+    }
+
+    @Test
+    fun historicalDeletionEndpointsUseCorrectVerbsAndPayloads() = runTest {
+        withFixture { fixture ->
+            fixture.server.enqueue(MockResponse().setResponseCode(204))
+            assertIs<NetworkResult.Success<Unit>>(fixture.events.deleteHistoricalEvent(eventId))
+            val single = fixture.server.request()
+            assertEquals("DELETE", single.method)
+            assertEquals("/api/v1/events/$eventId", single.path)
+            fixture.server.enqueue(MockResponse().setResponseCode(204))
+            assertIs<NetworkResult.Success<Unit>>(fixture.events.deleteHistoricalEvents(listOf(eventId)))
+            val bulk = fixture.server.request()
+            assertEquals("POST", bulk.method)
+            assertEquals("/api/v1/events/history/bulk-delete", bulk.path)
+            assertEquals(eventId, Json.parseToJsonElement(bulk.body.readUtf8()).jsonObject
+                .getValue("eventIds").jsonArray.single().jsonPrimitive.content)
+            fixture.server.enqueue(MockResponse().setResponseCode(204))
+            assertIs<NetworkResult.Success<Unit>>(fixture.events.clearHistory(EventHistoryScopeEnum.ALL))
+            val clear = fixture.server.request()
+            assertEquals("POST", clear.method)
+            assertEquals("/api/v1/events/history/clear", clear.path)
+            val body = Json.parseToJsonElement(clear.body.readUtf8()).jsonObject
+            assertEquals(setOf("scope"), body.keys)
+            assertEquals("ALL", body.getValue("scope").jsonPrimitive.content)
+            assertEquals(3, fixture.server.requestCount)
         }
     }
 }

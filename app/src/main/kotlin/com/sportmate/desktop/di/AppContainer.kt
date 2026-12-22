@@ -18,12 +18,16 @@ import com.sportmate.desktop.data.repository.PersistentThemePreferenceRepository
 import com.sportmate.desktop.data.repository.SportRepositoryImpl
 import com.sportmate.desktop.domain.model.MunicipalContextBo
 import com.sportmate.desktop.domain.usecase.CancelEventUseCase
+import com.sportmate.desktop.domain.usecase.GetActiveEventParticipantsUseCase
+import com.sportmate.desktop.domain.usecase.ExpelEventParticipantUseCase
 import com.sportmate.desktop.domain.usecase.ChangeAccountPasswordUseCase
 import com.sportmate.desktop.domain.usecase.ChangeInitialPasswordUseCase
 import com.sportmate.desktop.domain.usecase.CreateEventUseCase
 import com.sportmate.desktop.domain.usecase.EnrollMunicipalMfaUseCase
 import com.sportmate.desktop.domain.usecase.GetEventDetailUseCase
 import com.sportmate.desktop.domain.usecase.GetEventParticipantsUseCase
+import com.sportmate.desktop.domain.usecase.DeleteEventHistoryUseCase
+import com.sportmate.desktop.domain.usecase.GetEventHistoryUseCase
 import com.sportmate.desktop.domain.usecase.GetEventsUseCase
 import com.sportmate.desktop.domain.usecase.GetMunicipalProfileUseCase
 import com.sportmate.desktop.domain.usecase.GetMyEventsUseCase
@@ -95,12 +99,15 @@ internal class AppContainer : AutoCloseable {
         context = context,
         getEvents = createGetEventsUseCase(),
         getSports = createGetSportsUseCase(),
+        getHistory = GetEventHistoryUseCase(eventRepository),
+        deleteHistory = DeleteEventHistoryUseCase(eventRepository),
     )
 
     fun createEventDetailViewModel(context: MunicipalContextBo) = EventDetailViewModel(
         context = context,
         getDetail = createGetEventDetailUseCase(),
-        getParticipants = createGetEventParticipantsUseCase(),
+        getParticipants = GetActiveEventParticipantsUseCase(eventRepository),
+        expelParticipant = ExpelEventParticipantUseCase(eventRepository),
         cancelEvent = createCancelEventUseCase(),
     )
 

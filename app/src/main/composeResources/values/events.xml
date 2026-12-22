@@ -17,7 +17,7 @@
     <string name="events_option_empty">No hay coincidencias</string>
     <string name="events_sports_loading">Cargando catálogo de deportes…</string>
     <string name="events_sports_error">No se pudo cargar el catálogo de deportes. %1$s</string>
-    <string name="events_status_page">Estado (solo esta página)</string>
+    <string name="events_status_page">Estado del evento</string>
     <string name="events_all_statuses">Todos los estados</string>
     <string name="events_status_published">Publicado</string>
     <string name="events_status_cancelled">Cancelado</string>

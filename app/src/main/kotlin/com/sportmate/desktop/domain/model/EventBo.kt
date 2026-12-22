@@ -19,6 +19,7 @@ internal data class EventBo(
     val occupiedPlaces: Long,
     val availablePlaces: Long,
     val startsAt: Instant,
+    val endsAt: Instant,
     val status: EventStatusEnum,
     val revision: Long,
     val cancellationReason: String? = null,
