@@ -10,12 +10,28 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import retrofit2.Response
 
+private const val NO_CONTENT_STATUS = 204
+
 internal class NetworkExecutor(private val json: Json) {
-    suspend fun <T : Any> execute(request: suspend () -> Response<T>): NetworkResult<T> = try {
-        val response = request()
-        if (response.isSuccessful) {
+    suspend fun <T : Any> execute(request: suspend () -> Response<T>): NetworkResult<T> =
+        executeResponse(request) { response ->
             response.body()?.let { NetworkResult.Success(it) }
                 ?: NetworkResult.Failure(NetworkFailureEnum.INVALID_RESPONSE, response.code())
+        }
+
+    suspend fun executeNoContent(request: suspend () -> Response<Void>): NetworkResult<Unit> =
+        executeResponse(request) { response ->
+            if (response.code() == NO_CONTENT_STATUS) NetworkResult.Success(Unit)
+            else NetworkResult.Failure(NetworkFailureEnum.INVALID_RESPONSE, response.code())
+        }
+
+    private suspend fun <T, R> executeResponse(
+        request: suspend () -> Response<T>,
+        success: (Response<T>) -> NetworkResult<R>,
+    ): NetworkResult<R> = try {
+        val response = request()
+        if (response.isSuccessful) {
+            success(response)
         } else {
             failure(response)
         }

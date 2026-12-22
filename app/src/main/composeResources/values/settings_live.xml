@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_description">Elige el tema de la aplicación. Tu preferencia se guarda en este equipo.</string>
+    <string name="settings_light">Claro</string>
+    <string name="settings_dark">Oscuro</string>
+    <string name="settings_save_failed">No se ha podido guardar el tema. Vuelve a intentarlo.</string>
+    <string name="settings_about">Acerca de SportMate</string>
+    <string name="settings_app_name">SportMate Municipal</string>
+    <string name="settings_app_description">Plataforma de gestión municipal de eventos deportivos.</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_version_unknown">no disponible</string>
+</resources>

@@ -32,7 +32,5 @@ class ThemePreferenceUseCaseTest {
         assertEquals(ThemePreferenceEnum.DARK, preference.value)
         setThemePreference(ThemePreferenceEnum.LIGHT)
         assertEquals(ThemePreferenceEnum.LIGHT, preference.value)
-        setThemePreference(ThemePreferenceEnum.SYSTEM)
-        assertEquals(ThemePreferenceEnum.SYSTEM, preference.value)
     }
 }

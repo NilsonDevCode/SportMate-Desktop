@@ -3,20 +3,16 @@ package com.sportmate.desktop.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sportmate.desktop.core.constant.StateFlowConstant
-import com.sportmate.desktop.domain.model.ThemePreferenceEnum
 import com.sportmate.desktop.domain.usecase.ObserveThemePreferenceUseCase
-import com.sportmate.desktop.domain.usecase.SetThemePreferenceUseCase
 import com.sportmate.desktop.ui.navigation.WorkspaceDestinationEnum
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 internal class AppViewModel(
     observeThemePreference: ObserveThemePreferenceUseCase,
-    private val setThemePreference: SetThemePreferenceUseCase,
 ) : ViewModel() {
     private val themePreference = observeThemePreference()
 
@@ -33,11 +29,5 @@ internal class AppViewModel(
 
     fun onNavigate(destination: WorkspaceDestinationEnum) {
         this.destination.value = destination
-    }
-
-    fun onThemePreferenceChange(preference: ThemePreferenceEnum) {
-        viewModelScope.launch {
-            setThemePreference(preference)
-        }
     }
 }

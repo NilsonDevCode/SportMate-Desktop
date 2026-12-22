@@ -22,4 +22,7 @@ internal object SportMateDimension {
     val navigationWidth = 242.dp
     val headerHeight = 75.dp
     val borderWidth = 1.dp
+    val eventFilterMenuMinWidth = 280.dp
+    val eventFilterMenuMaxHeight = 400.dp
+    val eventProgressSize = 24.dp
 }

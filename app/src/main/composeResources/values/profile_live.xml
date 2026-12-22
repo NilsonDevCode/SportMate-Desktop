@@ -1,0 +1,18 @@
+<resources>
+    <string name="account_profile_title">Perfil municipal</string>
+    <string name="account_profile_description">Consulta tu cuenta y gestiona su seguridad.</string>
+    <string name="account_profile_account">Datos del administrador</string>
+    <string name="account_profile_name">Nombre: %1$s %2$s</string>
+    <string name="account_profile_email">Correo: %1$s</string>
+    <string name="account_profile_role">Administrador municipal</string>
+    <string name="account_profile_security">Seguridad de la cuenta</string>
+    <string name="account_profile_mfa">Autenticación de doble factor obligatoria mediante TOTP.</string>
+    <string name="account_profile_password_hint">Utiliza al menos 8 caracteres (máximo 72 bytes UTF-8). Al cambiar la contraseña se cierran las sesiones y tendrás que identificarte de nuevo.</string>
+    <string name="account_profile_current_password">Contraseña actual</string>
+    <string name="account_profile_new_password">Nueva contraseña</string>
+    <string name="account_profile_confirmation">Confirmar nueva contraseña</string>
+    <string name="account_profile_change_password">Cambiar contraseña</string>
+    <string name="account_profile_password_error">No se ha podido confirmar el cambio. Comprueba los datos y la conexión antes de intentarlo de nuevo.</string>
+    <string name="account_profile_password_changed">Contraseña cambiada. Inicia sesión de nuevo.</string>
+    <string name="account_profile_logout">Cerrar sesión</string>
+</resources>

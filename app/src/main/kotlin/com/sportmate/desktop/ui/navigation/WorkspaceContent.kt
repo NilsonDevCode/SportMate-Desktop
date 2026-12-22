@@ -9,29 +9,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.sportmate.desktop.core.theme.SportMateDimension
-import com.sportmate.desktop.domain.model.ThemePreferenceEnum
-import com.sportmate.desktop.ui.dashboard.DashboardScreen
-import com.sportmate.desktop.ui.setting.SettingsScreen
+import com.sportmate.desktop.domain.model.MunicipalContextBo
 
 @Composable
 internal fun WorkspaceContent(
     destination: WorkspaceDestinationEnum,
     onNavigate: (WorkspaceDestinationEnum) -> Unit,
-    darkTheme: Boolean,
-    onThemePreferenceChange: (ThemePreferenceEnum) -> Unit,
-    context: com.sportmate.desktop.domain.model.MunicipalContextBo,
+    settingsContent: @Composable () -> Unit,
+    context: MunicipalContextBo,
     modifier: Modifier = Modifier,
+    profileContent: @Composable () -> Unit,
+    dashboardContent: @Composable () -> Unit,
+    eventsContent: @Composable (Modifier) -> Unit,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         WorkspaceHeader(destination, context)
-        Column(
-            modifier = Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT).verticalScroll(rememberScrollState()).padding(SportMateDimension.spacingLarge),
-            verticalArrangement = Arrangement.spacedBy(SportMateDimension.spacingMedium),
-        ) {
-            when (destination) {
-                WorkspaceDestinationEnum.DASHBOARD -> DashboardScreen(onNavigate)
-                WorkspaceDestinationEnum.SETTINGS -> SettingsScreen(darkTheme, onThemePreferenceChange)
-                else -> WorkspacePendingContent(destination)
+        if (destination == WorkspaceDestinationEnum.EVENTS || destination == WorkspaceDestinationEnum.CREATE_EVENT) {
+            eventsContent(Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
+        } else {
+            Column(
+                modifier = Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT)
+                    .verticalScroll(rememberScrollState()).padding(SportMateDimension.spacingLarge),
+                verticalArrangement = Arrangement.spacedBy(SportMateDimension.spacingMedium),
+            ) {
+                when (destination) {
+                    WorkspaceDestinationEnum.PROFILE -> profileContent()
+                    WorkspaceDestinationEnum.DASHBOARD -> dashboardContent()
+                    WorkspaceDestinationEnum.SETTINGS -> settingsContent()
+                    else -> WorkspacePendingContent(destination)
+                }
             }
         }
     }
