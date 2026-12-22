@@ -65,8 +65,19 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
-            packageName = "com.sportmate.desktop"
+            packageName = "SportMate Municipal"
             packageVersion = sportMateVersion
+            vendor = "Nilson Ochoa"
+            description = "Plataforma de gestion municipal de eventos deportivos"
+
+            windows {
+                iconFile.set(project.file("src/main/distribution/windows/sportmate.ico"))
+                shortcut = true
+                menu = true
+                menuGroup = "SportMate"
+                dirChooser = true
+                upgradeUuid = "fc0a0046-e1b5-48e3-8313-8e6b027c83d4"
+            }
         }
     }
 }
