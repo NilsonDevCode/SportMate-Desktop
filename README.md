@@ -44,6 +44,13 @@ It is part of the SportMate 2.0 ecosystem, a multiplatform solution composed of 
 - Municipal dashboard with upcoming sporting events.
 - Creation, modification and cancellation of sporting events.
 - Management of event capacity, location, sport and scheduling.
+- Event start and end date management.
+- Event lifecycle classification: scheduled, in progress, completed and cancelled.
+- Participant identification and registration management.
+- Participant expulsion with backend-enforced re-registration restrictions.
+- Municipal event history with filtering and pagination.
+- Individual and bulk deletion of historical events.
+- History clearing with confirmation and territorial access control.
 - Integration with citizen registration and attendance reconfirmation workflows.
 - Municipal territorial access control.
 - Administrator profile and password management.
@@ -129,20 +136,25 @@ Generated installer directory:
 app/build/compose/binaries/main/msi/
 ```
 
+The MSI installer is generated locally from the source code. Prebuilt installers are not distributed through this repository.
+
 ### Project Status
 
-**Version 1.0.0 — Stable initial release**
+**Version 1.1.0 — Event lifecycle and participant management**
 
 - Desktop application completed.
 - Production backend integration validated.
 - Android and desktop event workflows validated.
 - Authentication and MFA validated.
 - Native Windows installation validated.
+- Upgrade from version 1.0.0 to 1.1.0 validated.
+- Event lifecycle and historical event management implemented.
+- Participant expulsion and re-registration restrictions validated.
+- Historical event deletion and history clearing validated in production.
+- Centralized backend validated with 302 automated tests.
 
 ### Future Improvements
 
-- Municipal event history.
-- Event completion dates and lifecycle classification.
 - Municipal statistics and analytics.
 - Unified Google Maps URL validation.
 - Digitally signed Windows installer.
@@ -186,6 +198,13 @@ Forma parte del ecosistema SportMate 2.0, una solución multiplataforma compuest
 - Dashboard municipal con próximos eventos deportivos.
 - Creación, modificación y cancelación de eventos.
 - Gestión de plazas, ubicación, deporte y fechas.
+- Gestión de fechas de inicio y finalización de eventos.
+- Clasificación del ciclo de vida: pendientes, en curso, finalizados y cancelados.
+- Identificación de participantes y gestión de inscripciones.
+- Expulsión de participantes con bloqueo de reinscripción validado por el backend.
+- Historial municipal de eventos con filtros y paginación.
+- Eliminación individual y múltiple de eventos históricos.
+- Vaciado del historial con confirmación y control de acceso territorial.
 - Integración con los flujos de inscripción y reconfirmación de asistencia de los ciudadanos.
 - Control de acceso territorial municipal.
 - Gestión del perfil y cambio de contraseña.
@@ -267,20 +286,25 @@ Directorio del instalador generado:
 app/build/compose/binaries/main/msi/
 ```
 
+El instalador MSI se genera localmente a partir del código fuente. Este repositorio no distribuye instaladores precompilados.
+
 ### Estado del proyecto
 
-**Versión 1.0.0 — Primera versión estable**
+**Versión 1.1.0 — Ciclo de vida de eventos y gestión de participantes**
 
 - Aplicación Desktop completada.
 - Integración con el backend de producción validada.
 - Flujos de eventos entre Android y Desktop validados.
 - Autenticación y MFA validados.
 - Instalación nativa en Windows validada.
+- Actualización desde la versión 1.0.0 a la 1.1.0 validada.
+- Gestión del ciclo de vida e historial de eventos implementada.
+- Expulsión de participantes y bloqueo de reinscripción validados.
+- Eliminación de eventos históricos y vaciado del historial validados en producción.
+- Backend centralizado validado con 302 pruebas automatizadas.
 
 ### Mejoras futuras
 
-- Historial de eventos municipales.
-- Fechas de finalización y clasificación del ciclo de vida de eventos.
 - Estadísticas y analítica municipal.
 - Unificación de la validación de enlaces de Google Maps.
 - Firma digital del instalador Windows.
