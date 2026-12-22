@@ -1,7 +1,10 @@
 package com.sportmate.desktop.ui
 
 import androidx.lifecycle.viewModelScope
-import com.sportmate.desktop.di.AppContainer
+import com.sportmate.desktop.data.repository.InMemoryThemePreferenceRepository
+import com.sportmate.desktop.domain.usecase.ObserveThemePreferenceUseCase
+import com.sportmate.desktop.domain.usecase.SetThemePreferenceUseCase
+import com.sportmate.desktop.ui.setting.SettingsViewModel
 import com.sportmate.desktop.domain.model.ThemePreferenceEnum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,16 +24,20 @@ class AppViewModelTest {
     @Test
     fun publishesThemeChangesToUiState() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        val viewModel = AppContainer().createAppViewModel()
+        val repository = InMemoryThemePreferenceRepository()
+        val observe = ObserveThemePreferenceUseCase(repository)
+        val viewModel = AppViewModel(observe)
+        val settings = SettingsViewModel(observe, SetThemePreferenceUseCase(repository))
         try {
             val collection = backgroundScope.launch { viewModel.uiState.collect() }
             runCurrent()
             assertEquals(ThemePreferenceEnum.DARK, viewModel.uiState.value.themePreference)
-            viewModel.onThemePreferenceChange(ThemePreferenceEnum.LIGHT)
+            settings.selectTheme(ThemePreferenceEnum.LIGHT)
             runCurrent()
             assertEquals(ThemePreferenceEnum.LIGHT, viewModel.uiState.value.themePreference)
             collection.cancel()
         } finally {
+            settings.viewModelScope.cancel()
             viewModel.viewModelScope.cancel()
             runCurrent()
             Dispatchers.resetMain()

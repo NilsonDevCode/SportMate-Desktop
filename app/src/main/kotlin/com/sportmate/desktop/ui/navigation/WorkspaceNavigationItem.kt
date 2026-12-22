@@ -20,9 +20,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun WorkspaceNavigationItem(route: WorkspaceDestinationEnum, selected: Boolean, onClick: () -> Unit) {
+internal fun WorkspaceNavigationItem(route: WorkspaceDestinationEnum, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = if (selected) SportMateLime else SportMateObsidian,

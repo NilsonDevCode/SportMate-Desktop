@@ -10,20 +10,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.sportmate.desktop.core.component.SportMateLogo
 import com.sportmate.desktop.core.theme.SportMateDimension
 import com.sportmate.desktop.core.theme.SportMateObsidian
 import com.sportmate.desktop.core.theme.SportMatePorcelain
-import org.jetbrains.compose.resources.stringResource
 import com.sportmate.desktop.generated.resources.Res
 import com.sportmate.desktop.generated.resources.app_name
 import com.sportmate.desktop.generated.resources.mfa_logout
-import androidx.compose.material3.TextButton
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun WorkspaceSidebar(destination: WorkspaceDestinationEnum, onNavigate: (WorkspaceDestinationEnum) -> Unit, onLogout: () -> Unit, loading: Boolean) {
+internal fun WorkspaceSidebar(destination: WorkspaceDestinationEnum, onNavigate: (WorkspaceDestinationEnum) -> Unit, onLogout: () -> Unit, loading: Boolean, navigationEnabled: Boolean = true) {
     Surface(
         modifier = Modifier.width(SportMateDimension.navigationWidth).fillMaxHeight(),
         color = SportMateObsidian,
@@ -36,7 +36,7 @@ internal fun WorkspaceSidebar(destination: WorkspaceDestinationEnum, onNavigate:
             SportMateLogo(darkTheme = true, width = SportMateDimension.brandHeaderLogoWidth)
             Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
             WorkspaceDestinationEnum.entries.forEach { route ->
-                WorkspaceNavigationItem(route, route == destination) { onNavigate(route) }
+                WorkspaceNavigationItem(route, route == destination, enabled = navigationEnabled) { onNavigate(route) }
             }
             TextButton(onClick = onLogout, enabled = !loading) { Text(stringResource(Res.string.mfa_logout), color = SportMatePorcelain) }
         }

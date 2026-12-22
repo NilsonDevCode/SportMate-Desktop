@@ -1,0 +1,10 @@
+<resources>
+    <string name="dashboard_territory">Ámbito de gestión</string>
+    <string name="dashboard_territory_location">%1$s · %2$s</string>
+    <string name="dashboard_scope_municipality">Administración de todo el municipio</string>
+    <string name="dashboard_scope_locality">Localidad asignada: %1$s</string>
+    <string name="dashboard_actions">Accesos rápidos</string>
+    <string name="dashboard_upcoming">Próximos eventos</string>
+    <string name="dashboard_upcoming_empty">No hay próximos eventos publicados en tu ámbito de gestión.</string>
+    <string name="dashboard_refresh">Actualizar</string>
+</resources>

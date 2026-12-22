@@ -7,27 +7,17 @@ import kotlin.test.assertTrue
 
 class AppUiStateTest {
     @Test
-    fun defaultsToDarkRegardlessOfSystemAppearance() {
-        assertTrue(AppUiState().isDarkTheme(systemDarkTheme = false))
-        assertTrue(AppUiState().isDarkTheme(systemDarkTheme = true))
+    fun defaultsToDark() {
+        assertTrue(AppUiState().isDarkTheme)
     }
 
     @Test
-    fun systemThemeFollowsSystemAppearance() {
-        val uiState = AppUiState(ThemePreferenceEnum.SYSTEM)
-        assertTrue(uiState.isDarkTheme(systemDarkTheme = true))
-        assertFalse(uiState.isDarkTheme(systemDarkTheme = false))
+    fun lightThemeIsExplicit() {
+        assertFalse(AppUiState(ThemePreferenceEnum.LIGHT).isDarkTheme)
     }
 
     @Test
-    fun lightThemeOverridesDarkSystemAppearance() {
-        val uiState = AppUiState(ThemePreferenceEnum.LIGHT)
-        assertFalse(uiState.isDarkTheme(systemDarkTheme = true))
-    }
-
-    @Test
-    fun darkThemeOverridesLightSystemAppearance() {
-        val uiState = AppUiState(ThemePreferenceEnum.DARK)
-        assertTrue(uiState.isDarkTheme(systemDarkTheme = false))
+    fun darkThemeIsExplicit() {
+        assertTrue(AppUiState(ThemePreferenceEnum.DARK).isDarkTheme)
     }
 }

@@ -47,6 +47,18 @@ compose.resources {
     )
 }
 
+val sportMateVersion = "1.0.0"
+
+tasks.processResources {
+    val applicationVersion = sportMateVersion
+
+    inputs.property("sportMateVersion", applicationVersion)
+
+    filesMatching("sportmate-version.properties") {
+        expand(mapOf("version" to applicationVersion))
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.sportmate.desktop.MainKt"
@@ -54,7 +66,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "com.sportmate.desktop"
-            packageVersion = "1.0.0"
+            packageVersion = sportMateVersion
         }
     }
 }

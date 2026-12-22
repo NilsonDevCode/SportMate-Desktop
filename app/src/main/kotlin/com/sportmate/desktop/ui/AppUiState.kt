@@ -7,9 +7,5 @@ internal data class AppUiState(
     val themePreference: ThemePreferenceEnum = ThemePreferenceEnum.DARK,
     val destination: WorkspaceDestinationEnum = WorkspaceDestinationEnum.DASHBOARD,
 ) {
-    fun isDarkTheme(systemDarkTheme: Boolean): Boolean = when (themePreference) {
-        ThemePreferenceEnum.SYSTEM -> systemDarkTheme
-        ThemePreferenceEnum.LIGHT -> false
-        ThemePreferenceEnum.DARK -> true
-    }
+    val isDarkTheme: Boolean get() = themePreference == ThemePreferenceEnum.DARK
 }
