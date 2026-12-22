@@ -5,11 +5,11 @@ import com.sportmate.desktop.domain.model.EventDraftIssueEnum
 import com.sportmate.desktop.domain.model.EventStatusEnum
 import com.sportmate.desktop.domain.model.NetworkFailureEnum
 import com.sportmate.desktop.domain.model.NetworkResult
-import com.sportmate.desktop.domain.model.RegistrationStatusEnum
 import com.sportmate.desktop.domain.usecase.CancelEventUseCase
+import com.sportmate.desktop.domain.usecase.ExpelEventParticipantUseCase
 import com.sportmate.desktop.domain.usecase.CreateEventUseCase
 import com.sportmate.desktop.domain.usecase.GetEventDetailUseCase
-import com.sportmate.desktop.domain.usecase.GetEventParticipantsUseCase
+import com.sportmate.desktop.domain.usecase.GetActiveEventParticipantsUseCase
 import com.sportmate.desktop.domain.usecase.UpdateEventUseCase
 import com.sportmate.desktop.ui.eventdetail.EventDetailAction
 import com.sportmate.desktop.ui.eventdetail.EventDetailViewModel
@@ -44,7 +44,7 @@ class EventManagementWorkflowTest {
     )
 
     private fun detail(repository: EventWorkflowRepository) = EventDetailViewModel(
-        fixture.context, GetEventDetailUseCase(repository), GetEventParticipantsUseCase(repository), CancelEventUseCase(repository),
+        fixture.context, GetEventDetailUseCase(repository), GetActiveEventParticipantsUseCase(repository), CancelEventUseCase(repository), ExpelEventParticipantUseCase(repository),
     )
 
     private fun populateCreation(viewModel: EventEditorViewModel) {
@@ -59,6 +59,8 @@ class EventManagementWorkflowTest {
             EventEditorAction.DateChanged(LocalDate.of(2030, 1, 20)),
             EventEditorAction.TimeChanged(LocalTime.of(17, 0)),
             EventEditorAction.ZoneChanged(fixture.zone),
+            EventEditorAction.EndDateChanged(LocalDate.of(2030, 1, 20)),
+            EventEditorAction.EndTimeChanged(LocalTime.of(19, 0)),
         ).forEach { viewModel.onAction(it, fixture.sports) }
     }
 
@@ -98,7 +100,7 @@ class EventManagementWorkflowTest {
             assertEquals(1, repository.cancellations)
             assertEquals("Aviso meteorológico", repository.lastReason)
             assertEquals(EventStatusEnum.CANCELLED, detail.uiState.value.event?.status)
-            assertEquals(RegistrationStatusEnum.CANCELLED, detail.uiState.value.participants?.items?.single()?.status)
+            assertTrue(detail.uiState.value.participants?.items?.isEmpty() == true)
             assertTrue(detail.uiState.value.listRefreshRequired)
             assertFalse(detail.uiState.value.canManage)
         } finally {
@@ -202,6 +204,94 @@ class EventManagementWorkflowTest {
             detail.onAction(EventDetailAction.RequestCancellation)
             detail.onAction(EventDetailAction.ConfirmCancellation)
             assertEquals(0, repository.cancellations)
+        } finally {
+            detail.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun expulsionRequiresConfirmationAndRefreshesParticipantsAndOccupancy() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = EventWorkflowRepository()
+        val detail = detail(repository)
+        try {
+            detail.open(fixture.existing.id)
+            runCurrent()
+            val participant = assertNotNull(detail.uiState.value.participants?.items?.single())
+            assertEquals(fixture.context.municipalityName, participant.municipalityName)
+            assertTrue(detail.uiState.value.canExpel(participant))
+            detail.onAction(EventDetailAction.ConfirmExpulsion)
+            assertEquals(0, repository.expulsions)
+            detail.onAction(EventDetailAction.RequestExpulsion(participant.registrationId))
+            assertNotNull(detail.uiState.value.expulsionTarget)
+            detail.onAction(EventDetailAction.DismissExpulsion)
+            assertEquals(0, repository.expulsions)
+            detail.onAction(EventDetailAction.RequestExpulsion(participant.registrationId))
+            detail.onAction(EventDetailAction.ConfirmExpulsion)
+            detail.onAction(EventDetailAction.ConfirmExpulsion)
+            runCurrent()
+            assertEquals(1, repository.expulsions)
+            assertTrue(detail.uiState.value.wasExpelled)
+            assertTrue(detail.uiState.value.participants?.items?.isEmpty() == true)
+            assertEquals(fixture.existing.availablePlaces.inc(), detail.uiState.value.event?.availablePlaces)
+            assertTrue(detail.uiState.value.listRefreshRequired)
+        } finally {
+            detail.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun inProgressExpulsionRespectsBackendPermission() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = EventWorkflowRepository(fixture.existing.copy(status = EventStatusEnum.IN_PROGRESS))
+        val detail = detail(repository)
+        try {
+            detail.open(fixture.existing.id)
+            runCurrent()
+            val participant = assertNotNull(detail.uiState.value.participants?.items?.single())
+            assertTrue(detail.uiState.value.canExpel(participant))
+            repository.expulsionAllowed = false
+            detail.onAction(EventDetailAction.Refresh)
+            runCurrent()
+            val refreshed = assertNotNull(detail.uiState.value.participants?.items?.single())
+            assertFalse(detail.uiState.value.canExpel(refreshed))
+        } finally {
+            detail.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun forbiddenExpulsionCannotBeConfirmedAndConflictRefreshesWithoutClaimingSuccess() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = EventWorkflowRepository()
+        val detail = detail(repository)
+        try {
+            repository.expulsionAllowed = false
+            detail.open(fixture.existing.id)
+            runCurrent()
+            val id = fixture.participant.registrationId
+            detail.onAction(EventDetailAction.RequestExpulsion(id))
+            assertNull(detail.uiState.value.expulsionTarget)
+            detail.onAction(EventDetailAction.ConfirmExpulsion)
+            assertEquals(0, repository.expulsions)
+            repository.expulsionAllowed = true
+            detail.onAction(EventDetailAction.Refresh)
+            runCurrent()
+            repository.expulsionFailure = NetworkResult.Failure(NetworkFailureEnum.CONFLICT, 409)
+            detail.onAction(EventDetailAction.RequestExpulsion(id))
+            detail.onAction(EventDetailAction.ConfirmExpulsion)
+            runCurrent()
+            assertEquals(1, repository.expulsions)
+            assertFalse(detail.uiState.value.wasExpelled)
+            assertEquals(NetworkFailureEnum.CONFLICT, detail.uiState.value.expulsionFailure?.kind)
+            assertNotNull(detail.uiState.value.participants)
+            assertTrue(detail.uiState.value.listRefreshRequired)
         } finally {
             detail.viewModelScope.cancel()
             runCurrent()

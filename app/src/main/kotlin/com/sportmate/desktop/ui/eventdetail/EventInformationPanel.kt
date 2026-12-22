@@ -23,6 +23,7 @@ import com.sportmate.desktop.generated.resources.events_sport_unknown
 import com.sportmate.desktop.ui.event.EventDateFormatter
 import com.sportmate.desktop.ui.event.eventStatusLabel
 import com.sportmate.desktop.ui.event.eventStatusTone
+import com.sportmate.desktop.generated.resources.event_detail_ends_at
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -36,6 +37,7 @@ internal fun EventInformationPanel(event: EventBo, sport: SportBo?) {
         Text(stringResource(Res.string.event_detail_organizer, event.organizerName))
         Text(event.description, style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(Res.string.events_date, EventDateFormatter.format(event.startsAt, event.location.zoneId), event.location.zoneId.id))
+        Text(stringResource(Res.string.event_detail_ends_at, EventDateFormatter.format(event.endsAt, event.location.zoneId), event.location.zoneId.id))
         Text(stringResource(Res.string.events_location, event.location.localityName, event.location.municipalityName))
         EventMapsButton(event.mapsUrl)
         Text(stringResource(Res.string.events_places, event.occupiedPlaces.toString(), event.capacity.toString(), event.availablePlaces.toString()))

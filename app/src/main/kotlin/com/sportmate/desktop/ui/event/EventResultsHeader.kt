@@ -13,11 +13,10 @@ import com.sportmate.desktop.core.theme.SportMateDimension
 import com.sportmate.desktop.generated.resources.Res
 import com.sportmate.desktop.generated.resources.events_page_results
 import com.sportmate.desktop.generated.resources.events_results
-import com.sportmate.desktop.generated.resources.events_status_page_hint
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun EventResultsHeader(state: EventsUiState, onAction: (EventsAction) -> Unit) {
+internal fun EventResultsHeader(state: EventsUiState) {
     val page = state.page ?: return
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -30,10 +29,6 @@ internal fun EventResultsHeader(state: EventsUiState, onAction: (EventsAction) -
         ) {
             Text(stringResource(Res.string.events_results, page.totalElements.toString()), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(Res.string.events_page_results, state.visibleEvents.size.toString(), page.events.size.toString()), style = MaterialTheme.typography.bodySmall)
-            if (state.statusFilter != null) {
-                Text(stringResource(Res.string.events_status_page_hint), style = MaterialTheme.typography.bodySmall)
-            }
         }
-        EventStatusSelector(state, onAction, Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
     }
 }

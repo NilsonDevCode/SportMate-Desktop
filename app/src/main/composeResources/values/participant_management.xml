@@ -1,0 +1,9 @@
+<resources>
+    <string name="participant_expel">Expulsar</string>
+    <string name="participant_expulsion_heading">Expulsar participante</string>
+    <string name="participant_expulsion_message">¿Expulsar a %1$s %2$s? Su inscripción se cancelará, recibirá una notificación y no podrá volver a inscribirse en este evento.</string>
+    <string name="participant_expulsion_success">Participante expulsado correctamente.</string>
+    <string name="participant_municipality">Municipio: %1$s</string>
+    <string name="participant_locality">Localidad: %1$s</string>
+    <string name="participant_geography_unknown">No disponible</string>
+</resources>

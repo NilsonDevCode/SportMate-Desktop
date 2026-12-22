@@ -34,6 +34,7 @@ internal fun EventDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     if (state.isCancelDialogOpen) EventCancellationDialog(state, onAction)
+    if (state.expulsionTarget != null) ParticipantExpulsionDialog(state, onAction)
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT).fillMaxWidth(),
@@ -46,7 +47,7 @@ internal fun EventDetailScreen(
             } else {
                 item { EventDetailNotice(state) }
                 when {
-                    state.isLoading || state.isCancelling -> item { EventsLoadingPanel() }
+                    state.isLoading || state.isMutating -> item { EventsLoadingPanel() }
                     state.failure != null -> item { EventsErrorPanel(state.failure.kind) { onAction(EventDetailAction.Refresh) } }
                     state.event != null -> {
                         val event = state.event
@@ -61,7 +62,7 @@ internal fun EventDetailScreen(
                                 item { Text(stringResource(Res.string.event_participant_total, state.participants.totalElements.toString())) }
                                 if (state.participants.items.isEmpty()) item {
                                     SportMatePanel(modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.event_participant_empty)) }
-                                } else items(state.participants.items, key = { it.registrationId }) { ParticipantRow(it) }
+                                } else items(state.participants.items, key = { it.registrationId }) { ParticipantRow(it, state.canExpel(it)) { onAction(EventDetailAction.RequestExpulsion(it.registrationId)) } }
                             }
                         }
                     }

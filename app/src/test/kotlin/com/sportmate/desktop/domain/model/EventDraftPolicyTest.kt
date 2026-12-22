@@ -17,8 +17,18 @@ class EventDraftPolicyTest {
     private val original = fixture.existing
     private val candidate = EventDraftCandidateBo(
         original.sportId, original.localityId, original.title, original.description, original.mapsUrl,
-        original.capacity, original.startsAt, null,
+        original.capacity, original.startsAt, original.endsAt, null,
     )
+
+    @Test
+    fun endMustBeStrictlyAfterStart() {
+        for (end in listOf(null, original.startsAt, original.startsAt.minusSeconds(1))) {
+            val result = assertIs<EventDraftValidation.Invalid>(
+                EventDraftPolicy.validate(candidate.copy(endsAt = end), fixture.context, fixture.sports, null, fixture.now),
+            )
+            assertTrue(EventDraftIssueEnum.END_DATE_TIME in result.issues)
+        }
+    }
 
     @Test
     fun invalidTerritoryCapacityAndReschedulingAreRejectedTogether() {

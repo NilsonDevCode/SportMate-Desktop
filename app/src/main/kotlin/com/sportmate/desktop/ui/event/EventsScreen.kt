@@ -28,6 +28,7 @@ internal fun EventsScreen(
     onOpenEvent: (EventBo) -> Unit,
     onCreateEvent: () -> Unit,
 ) {
+    if (state.pendingHistoryDeletion != null && !state.isSessionInvalid) HistoryDeleteDialog(state, onAction)
     val listState = rememberLazyListState()
     LaunchedEffect(state.appliedFilter, state.page?.page) {
         listState.scrollToItem(PageConstant.FIRST_PAGE)
@@ -39,15 +40,26 @@ internal fun EventsScreen(
             contentPadding = PaddingValues(SportMateDimension.spacingLarge),
             verticalArrangement = Arrangement.spacedBy(SportMateDimension.spacingMedium),
         ) {
-            item {
-                SportMatePrimaryButton(
-                    stringResource(Res.string.nav_create_event),
-                    onCreateEvent,
-                    enabled = !state.isSessionInvalid && !state.requiresCreationReconciliation,
-                )
+            if (state.isDeletingHistory) {
+                item { EventsLoadingPanel() }
+                return@LazyColumn
             }
-            if (state.requiresCreationReconciliation) item { EventUncertainCreationPanel(state, onAction) }
+            if (!state.isHistory) {
+                item {
+                    SportMatePrimaryButton(
+                        stringResource(Res.string.nav_create_event),
+                        onCreateEvent,
+                        enabled = !state.isSessionInvalid && !state.requiresCreationReconciliation,
+                    )
+                }
+                if (state.requiresCreationReconciliation) item { EventUncertainCreationPanel(state, onAction) }
+            }
+            item { EventStatusSelector(state, onAction, Modifier.fillMaxWidth()) }
             item { EventsFilterPanel(state, onAction) }
+            if (state.isHistory && !state.isSessionInvalid) {
+                item { HistoryDeletionNotice(state) }
+                if (state.page != null && state.failure == null) item { HistoryToolbar(state, onAction) }
+            }
             when {
                 state.isSessionInvalid -> item {
                     EventsErrorPanel(NetworkFailureEnum.UNAUTHENTICATED) {}
@@ -57,17 +69,18 @@ internal fun EventsScreen(
                     EventsErrorPanel(state.failure.kind) { onAction(EventsAction.Refresh) }
                 }
                 state.page != null -> {
-                    item { EventResultsHeader(state, onAction) }
+                    item { EventResultsHeader(state) }
                     if (state.visibleEvents.isEmpty()) {
-                        item { EventsEmptyPanel(state.statusFilter != null) }
+                        item { EventsEmptyPanel(false) }
                     } else {
                         items(state.visibleEvents, key = { it.id }) { event ->
-                            EventCard(event, state.sports.firstOrNull { it.id == event.sportId }) { onOpenEvent(event) }
+                            if (state.isHistory) HistoryEventCard(event, state, onAction) { onOpenEvent(event) }
+                            else EventCard(event, state.sports.firstOrNull { it.id == event.sportId }) { onOpenEvent(event) }
                         }
                     }
                 }
             }
         }
-        if (!state.isSessionInvalid) EventPagination(state, onAction)
+        if (!state.isSessionInvalid && !state.isDeletingHistory) EventPagination(state, onAction)
     }
 }

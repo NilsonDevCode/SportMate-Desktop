@@ -16,6 +16,9 @@ internal sealed interface EventEditorAction {
     data class TimeChanged(val value: LocalTime) : EventEditorAction
     data class ZoneChanged(val value: ZoneId) : EventEditorAction
     data class OffsetChanged(val value: ZoneOffset) : EventEditorAction
+    data class EndDateChanged(val value: LocalDate) : EventEditorAction
+    data class EndTimeChanged(val value: LocalTime) : EventEditorAction
+    data class EndOffsetChanged(val value: ZoneOffset) : EventEditorAction
     data class ReasonChanged(val value: String) : EventEditorAction
     data object RequestSave : EventEditorAction
     data object ConfirmSave : EventEditorAction

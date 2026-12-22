@@ -12,5 +12,6 @@ internal data class EventRequestDto(
     val mapsUrl: String,
     val capacity: Int,
     val startsAt: String,
+    val endsAt: String,
     val changeReason: String? = null,
 )

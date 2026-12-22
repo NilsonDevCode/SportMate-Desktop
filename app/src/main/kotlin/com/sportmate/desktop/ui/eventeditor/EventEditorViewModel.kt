@@ -75,8 +75,11 @@ internal class EventEditorViewModel(
             is EventEditorAction.LocalityChanged -> if (MunicipalEventScope.allowsLocality(context, action.value)) input.copy(localityId = action.value) else input
             is EventEditorAction.DateChanged -> if (action.value == input.date) input else input.copy(date = action.value, offset = null)
             is EventEditorAction.TimeChanged -> if (action.value == input.time) input else input.copy(time = action.value, offset = null)
-            is EventEditorAction.ZoneChanged -> if (state.original == null && action.value in supportedZones) input.copy(zone = action.value, offset = null) else input
+            is EventEditorAction.ZoneChanged -> if (state.original == null && action.value in supportedZones) input.copy(zone = action.value, offset = null, endOffset = null) else input
             is EventEditorAction.OffsetChanged -> if (action.value in input.validOffsets) input.copy(offset = action.value) else input
+            is EventEditorAction.EndDateChanged -> if (action.value == input.endDate) input else input.copy(endDate = action.value, endOffset = null)
+            is EventEditorAction.EndTimeChanged -> if (action.value == input.endTime) input else input.copy(endTime = action.value, endOffset = null)
+            is EventEditorAction.EndOffsetChanged -> if (action.value in input.validEndOffsets) input.copy(endOffset = action.value) else input
             is EventEditorAction.ReasonChanged -> input.copy(changeReason = action.value.take(EventFormConstant.MAX_REASON_LENGTH))
             else -> input
         }

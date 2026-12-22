@@ -16,6 +16,7 @@ import com.sportmate.desktop.generated.resources.event_form_zone
 import com.sportmate.desktop.generated.resources.event_form_zone_help
 import com.sportmate.desktop.generated.resources.event_form_zone_value
 import com.sportmate.desktop.ui.event.EventFilterSelector
+import com.sportmate.desktop.generated.resources.event_schedule_start
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -36,10 +37,12 @@ internal fun EventEditorSchedulePanel(state: EventEditorUiState, onAction: (Even
         } else {
             Text(stringResource(Res.string.event_form_zone_value, input.zone?.id.orEmpty()))
         }
+        Text(stringResource(Res.string.event_schedule_start), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(SportMateDimension.spacingMedium)) {
             EventEditorDateField(input.date, state.canEdit, { onAction(EventEditorAction.DateChanged(it)) }, Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
             EventEditorTimeField(input.time, state.canEdit, { onAction(EventEditorAction.TimeChanged(it)) }, Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
         }
         EventEditorOffsetSelector(input, state.canEdit, onAction)
+        EventEditorEndSchedule(state, onAction)
     }
 }

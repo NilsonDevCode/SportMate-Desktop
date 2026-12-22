@@ -44,6 +44,7 @@ internal fun EventsFilterPanel(state: EventsUiState, onAction: (EventsAction) ->
             EventSportSelector(state, onAction, Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
             EventLocalitySelector(state, onAction, Modifier.weight(SportMateDimension.EQUAL_PANEL_WEIGHT))
         }
+        if (state.isHistory) HistoryDateFilterPanel(state, onAction)
         if (state.isSportsLoading) Text(stringResource(Res.string.events_sports_loading))
         state.sportsFailure?.let { failure ->
             Text(
@@ -61,7 +62,7 @@ internal fun EventsFilterPanel(state: EventsUiState, onAction: (EventsAction) ->
             SportMatePrimaryButton(
                 text = stringResource(Res.string.events_apply),
                 onClick = { onAction(EventsAction.ApplyFilters) },
-                enabled = state.hasPendingFilters && !state.isSessionInvalid,
+                enabled = state.hasPendingFilters && state.isHistoryDateRangeValid && !state.isSessionInvalid,
             )
             SportMateSecondaryButton(
                 text = stringResource(Res.string.events_reset),

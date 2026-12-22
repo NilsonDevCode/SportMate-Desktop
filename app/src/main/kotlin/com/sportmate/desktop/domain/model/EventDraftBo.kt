@@ -11,5 +11,6 @@ internal data class EventDraftBo(
     val mapsUrl: String,
     val capacity: Int,
     val startsAt: Instant,
+    val endsAt: Instant,
     val changeReason: String? = null,
 )

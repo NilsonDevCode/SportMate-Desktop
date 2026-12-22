@@ -25,9 +25,9 @@ internal fun ParticipantPagination(state: EventDetailUiState, onAction: (EventDe
     if (page.totalPages <= PageConstant.MIN_SIZE && page.page == PageConstant.FIRST_PAGE) return
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(modifier = Modifier.fillMaxWidth().padding(SportMateDimension.spacingMedium), horizontalArrangement = Arrangement.spacedBy(SportMateDimension.spacingMedium, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-            SportMateSecondaryButton(stringResource(Res.string.events_previous), { onAction(EventDetailAction.PreviousPage) }, enabled = state.hasPreviousPage && !state.isCancelling)
+            SportMateSecondaryButton(stringResource(Res.string.events_previous), { onAction(EventDetailAction.PreviousPage) }, enabled = state.hasPreviousPage && !state.isMutating)
             Text(stringResource(Res.string.events_page, page.page.inc().toString(), page.totalPages.toString()))
-            SportMateSecondaryButton(stringResource(Res.string.events_next), { onAction(EventDetailAction.NextPage) }, enabled = state.hasNextPage && !state.isCancelling)
+            SportMateSecondaryButton(stringResource(Res.string.events_next), { onAction(EventDetailAction.NextPage) }, enabled = state.hasNextPage && !state.isMutating)
         }
     }
 }

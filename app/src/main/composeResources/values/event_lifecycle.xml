@@ -1,0 +1,8 @@
+<resources>
+    <string name="event_schedule_start">Inicio del evento</string>
+    <string name="event_schedule_end">Finalización del evento</string>
+    <string name="event_validation_end_date_time">Introduce una fecha y hora de finalización válida y posterior al inicio.</string>
+    <string name="event_detail_ends_at">Finalización: %1$s (%2$s)</string>
+    <string name="events_status_in_progress">En curso</string>
+    <string name="events_status_completed">Finalizado</string>
+</resources>

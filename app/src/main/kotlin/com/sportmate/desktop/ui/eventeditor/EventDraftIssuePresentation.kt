@@ -16,6 +16,7 @@ import com.sportmate.desktop.generated.resources.event_validation_scope
 import com.sportmate.desktop.generated.resources.event_validation_sport
 import com.sportmate.desktop.generated.resources.event_validation_state
 import com.sportmate.desktop.generated.resources.event_validation_title
+import com.sportmate.desktop.generated.resources.event_validation_end_date_time
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -28,6 +29,7 @@ internal fun eventDraftIssueText(issue: EventDraftIssueEnum): String = when (iss
     EventDraftIssueEnum.CAPACITY -> stringResource(Res.string.event_validation_capacity)
     EventDraftIssueEnum.OCCUPIED_CAPACITY -> stringResource(Res.string.event_validation_occupied)
     EventDraftIssueEnum.DATE_TIME -> stringResource(Res.string.event_validation_date_time)
+    EventDraftIssueEnum.END_DATE_TIME -> stringResource(Res.string.event_validation_end_date_time)
     EventDraftIssueEnum.FUTURE_DATE -> stringResource(Res.string.event_validation_future)
     EventDraftIssueEnum.CHANGE_REASON -> stringResource(Res.string.event_validation_reason, EventFormConstant.MAX_REASON_LENGTH.toString())
     EventDraftIssueEnum.SCOPE -> stringResource(Res.string.event_validation_scope)

@@ -19,8 +19,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun EventDetailActions(state: EventDetailUiState, onBack: () -> Unit, onEdit: (EventBo) -> Unit, onAction: (EventDetailAction) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(SportMateDimension.spacingSmall)) {
-        SportMateSecondaryButton(stringResource(Res.string.event_back_list), onBack, enabled = !state.isCancelling)
-        SportMateSecondaryButton(stringResource(Res.string.events_refresh), { onAction(EventDetailAction.Refresh) }, enabled = !state.isLoading && !state.isCancelling && !state.isSessionInvalid)
+        SportMateSecondaryButton(stringResource(Res.string.event_back_list), onBack, enabled = !state.isMutating)
+        SportMateSecondaryButton(stringResource(Res.string.events_refresh), { onAction(EventDetailAction.Refresh) }, enabled = !state.isLoading && !state.isMutating && !state.isSessionInvalid)
         if (state.canManage) {
             SportMatePrimaryButton(stringResource(Res.string.event_form_edit), { state.event?.let(onEdit) })
             SportMateSecondaryButton(stringResource(Res.string.event_detail_cancel), { onAction(EventDetailAction.RequestCancellation) })

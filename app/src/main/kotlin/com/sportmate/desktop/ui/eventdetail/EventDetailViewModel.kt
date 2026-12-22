@@ -13,10 +13,12 @@ import com.sportmate.desktop.domain.model.MunicipalEventScope
 import com.sportmate.desktop.domain.model.NetworkFailureEnum
 import com.sportmate.desktop.domain.model.NetworkResult
 import com.sportmate.desktop.domain.model.PageRequestBo
-import com.sportmate.desktop.domain.model.ParticipantPageBo
+import com.sportmate.desktop.domain.model.RegistrationStatusEnum
+import com.sportmate.desktop.domain.model.ParticipantDetailsPageBo
 import com.sportmate.desktop.domain.usecase.CancelEventUseCase
+import com.sportmate.desktop.domain.usecase.ExpelEventParticipantUseCase
 import com.sportmate.desktop.domain.usecase.GetEventDetailUseCase
-import com.sportmate.desktop.domain.usecase.GetEventParticipantsUseCase
+import com.sportmate.desktop.domain.usecase.GetActiveEventParticipantsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,8 +28,9 @@ import kotlinx.coroutines.launch
 internal class EventDetailViewModel(
     private val context: MunicipalContextBo,
     private val getDetail: GetEventDetailUseCase,
-    private val getParticipants: GetEventParticipantsUseCase,
+    private val getParticipants: GetActiveEventParticipantsUseCase,
     private val cancelEvent: CancelEventUseCase,
+    private val expelParticipant: ExpelEventParticipantUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<EventDetailUiState>
         field = MutableStateFlow(EventDetailUiState(context))
@@ -37,14 +40,14 @@ internal class EventDetailViewModel(
     private var mutationJob: Job? = null
 
     fun open(eventId: String, saved: Boolean = false) {
-        if (uiState.value.isCancelling) return
+        if (uiState.value.isMutating) return
         close()
         uiState.value = EventDetailUiState(context, eventId = eventId, wasSaved = saved)
         loadDetail()
     }
 
     fun close() {
-        if (uiState.value.isCancelling) return
+        if (uiState.value.isMutating) return
         detailJob?.cancel()
         participantJob?.cancel()
         mutationJob?.cancel()
@@ -57,7 +60,11 @@ internal class EventDetailViewModel(
 
     fun onAction(action: EventDetailAction) {
         val state = uiState.value
-        if (state.eventId == null || state.isSessionInvalid || state.isCancelling) return
+        if (state.eventId == null || state.isSessionInvalid || state.isMutating) return
+        if (state.expulsionTarget != null && action != EventDetailAction.DismissExpulsion &&
+            action != EventDetailAction.ConfirmExpulsion) return
+        if (state.isCancelDialogOpen && (action is EventDetailAction.RequestExpulsion ||
+            action == EventDetailAction.ConfirmExpulsion)) return
         when (action) {
             EventDetailAction.Refresh -> if (!state.isLoading) loadDetail()
             EventDetailAction.RetryParticipants -> if (!state.isParticipantsLoading) loadParticipants(state.requestedPage)
@@ -71,6 +78,14 @@ internal class EventDetailViewModel(
             }
             EventDetailAction.DismissCancellation -> uiState.value = state.copy(isCancelDialogOpen = false, cancellationReason = "")
             EventDetailAction.ConfirmCancellation -> confirmCancellation()
+            is EventDetailAction.RequestExpulsion -> {
+                val participant = state.participants?.items?.firstOrNull { it.registrationId == action.registrationId }
+                if (participant != null && state.canExpel(participant)) {
+                    uiState.value = state.copy(expulsionTarget = participant, expulsionFailure = null, wasExpelled = false)
+                }
+            }
+            EventDetailAction.DismissExpulsion -> uiState.value = state.copy(expulsionTarget = null)
+            EventDetailAction.ConfirmExpulsion -> confirmExpulsion()
         }
     }
 
@@ -79,7 +94,7 @@ internal class EventDetailViewModel(
         val eventId = state.eventId ?: return
         detailJob?.cancel()
         participantJob?.cancel()
-        uiState.value = state.copy(isLoading = true, isParticipantsLoading = false, participants = null, failure = null, participantsFailure = null)
+        uiState.value = state.copy(expulsionTarget = null, isLoading = true, isParticipantsLoading = false, participants = null, failure = null, participantsFailure = null)
         detailJob = viewModelScope.launch {
             val result = getDetail(eventId)
             ensureActive()
@@ -95,6 +110,7 @@ internal class EventDetailViewModel(
                 uiState.value = state.copy(
                     event = result.value, isLoading = false, isCancellationUncertain = false,
                     wasCancelled = state.wasCancelled || resolvedCancellation,
+                    listRefreshRequired = state.listRefreshRequired || resolvedCancellation,
                     cancellationFailure = if (resolvedCancellation) null else state.cancellationFailure,
                 )
                 loadParticipants(PageConstant.FIRST_PAGE)
@@ -115,7 +131,7 @@ internal class EventDetailViewModel(
         val event = state.event ?: return
         if (!isAllowed(event, state.eventId.orEmpty()) || state.isLoading) return
         participantJob?.cancel()
-        uiState.value = state.copy(participants = null, requestedPage = page, isParticipantsLoading = true, participantsFailure = null)
+        uiState.value = state.copy(expulsionTarget = null, participants = null, requestedPage = page, isParticipantsLoading = true, participantsFailure = null)
         participantJob = viewModelScope.launch {
             val result = getParticipants(event.id, PageRequestBo(page = page))
             ensureActive()
@@ -123,14 +139,51 @@ internal class EventDetailViewModel(
         }
     }
 
-    private fun acceptParticipants(result: NetworkResult<ParticipantPageBo>, requestedPage: Int) {
+    private fun acceptParticipants(result: NetworkResult<ParticipantDetailsPageBo>, requestedPage: Int) {
         val state = uiState.value
+        if (result is NetworkResult.Success && result.value.page == requestedPage &&
+            result.value.totalPages >= PageConstant.FIRST_PAGE && result.value.items.isEmpty() &&
+            requestedPage > PageConstant.FIRST_PAGE && requestedPage >= result.value.totalPages) {
+            loadParticipants(PageConstant.FIRST_PAGE)
+            return
+        }
         uiState.value = when (result) {
             is NetworkResult.Success -> if (result.value.page == requestedPage && result.value.totalPages >= PageConstant.FIRST_PAGE &&
-                result.value.totalElements >= result.value.items.size.toLong()) {
+                result.value.totalElements >= result.value.items.size.toLong() &&
+                result.value.items.distinctBy { it.registrationId }.size == result.value.items.size &&
+                result.value.items.none { it.status == RegistrationStatusEnum.CANCELLED }) {
                 state.copy(participants = result.value, isParticipantsLoading = false)
             } else state.copy(isParticipantsLoading = false, participantsFailure = NetworkResult.Failure(NetworkFailureEnum.INVALID_RESPONSE))
             is NetworkResult.Failure -> state.copy(isParticipantsLoading = false, participantsFailure = result)
+        }
+    }
+
+    private fun confirmExpulsion() {
+        val state = uiState.value
+        val event = state.event ?: return
+        val target = state.expulsionTarget ?: return
+        if (!state.canExpel(target) || !isAllowed(event, state.eventId.orEmpty())) {
+            uiState.value = state.copy(expulsionTarget = null)
+            return
+        }
+        participantJob?.cancel()
+        uiState.value = state.copy(
+            expulsionTarget = null, isExpelling = true, expulsionFailure = null,
+            wasExpelled = false, participants = null, isParticipantsLoading = false,
+        )
+        mutationJob = viewModelScope.launch {
+            val result = expelParticipant(event.id, target.registrationId)
+            ensureActive()
+            when (result) {
+                is NetworkResult.Success -> {
+                    uiState.value = uiState.value.copy(isExpelling = false, wasExpelled = true, listRefreshRequired = true)
+                    loadDetail()
+                }
+                is NetworkResult.Failure -> {
+                    uiState.value = uiState.value.copy(isExpelling = false, expulsionFailure = result, listRefreshRequired = true)
+                    if (result.kind != NetworkFailureEnum.UNAUTHENTICATED) loadDetail()
+                }
+            }
         }
     }
 
