@@ -61,7 +61,7 @@ SportMate is a completed functional personal MVP developed as a professional sof
 
 Discover SportMate Municipal in action, including municipal event management, citizen participation and integration with the centralized cloud backend.
 
-[![SportMate Municipal Desktop Demo](https://img.youtube.com/vi/CsrjAI0nIUk/maxresdefault.jpg)](https://youtu.be/CsrjAI0nIUk)
+[![SportMate Municipal Desktop Demo](https://img.youtube.com/vi/CsrjAI0nIUk/hqdefault.jpg)](https://youtu.be/CsrjAI0nIUk)
 
 ▶ **Click on the image to watch the full demonstration.**
 
@@ -1416,7 +1416,7 @@ SportMate es un MVP personal completo y funcional, desarrollado como proyecto pr
 
 Descubre SportMate Municipal en funcionamiento, sus funcionalidades de administración deportiva, la gestión de participantes y su integración con el backend centralizado desplegado en la nube.
 
-[![Demostración SportMate Municipal Desktop](https://img.youtube.com/vi/CsrjAI0nIUk/maxresdefault.jpg)](https://youtu.be/CsrjAI0nIUk)
+[![Demostración SportMate Municipal Desktop](https://img.youtube.com/vi/CsrjAI0nIUk/hqdefault.jpg)](https://youtu.be/CsrjAI0nIUk)
 
 ▶ **Pulsa sobre la imagen para visualizar la demostración completa.**
 
